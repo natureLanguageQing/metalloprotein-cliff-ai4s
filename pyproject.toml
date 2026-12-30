@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metacliff"
+version = "0.1.0"
+description = "Few-Shot Metalloprotein Activity Cliff Prediction with Multi-Modal Coordination Priors and Conformal Uncertainty Quantification"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "贝能达医养康研究院 (Beinengda Institute of Medicine, Health & Wellness)" }
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.11",
+  "pandas>=2.0",
+  "scikit-learn>=1.4",
+  "rdkit>=2023.9",
+  "requests>=2.31",
+  "pyyaml>=6.0",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+gbdt = ["lightgbm>=4.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,70 @@
+project:
+  name: "MetaCliff-AI4S"
+  institute: "贝能达医养康研究院"
+  seed: 42
+
+benchmarks:
+  - target_chembl_id: "CHEMBL205"
+    name: "Carbonic anhydrase 2 (CA-II)"
+    organism: "Homo sapiens"
+    metal_center: "Zn2+ (mononuclear tetrahedral, His3-OH2)"
+    standard_type: "Ki"
+    max_records_cloud: 1500
+    few_shot_sizes: [50, 100, 200, 400]
+
+  - target_chembl_id: "CHEMBL1865"
+    name: "Histone deacetylase 6 (HDAC6)"
+    organism: "Homo sapiens"
+    metal_center: "Zn2+ (catalytic domain, His-Asp-Asp)"
+    standard_type: "IC50"
+    max_records_cloud: 1500
+    few_shot_sizes: [50, 100, 200, 400]
+
+splitting:
+  method: "bemis_murcko_scaffold"
+  train_ratio: 0.60
+  calib_ratio: 0.20
+  test_ratio: 0.20
+
+activity_cliff:
+  tanimoto_threshold: 0.85
+  delta_activity_threshold: 1.0
+  require_same_or_related_scaffold: false
+
+features:
+  ecfp_radius: 2
+  ecfp_bits: 1024
+  use_maccs: true
+  use_metal_chelators: true
+  use_3d_geometry: true
+  conformer_seed: 42
+
+ablation_modes:
+  - name: "2D_only"
+    use_2d: true
+    use_mbg: false
+    use_3d: false
+  - name: "2D_plus_MBG"
+    use_2d: true
+    use_mbg: true
+    use_3d: false
+  - name: "2D_plus_3D"
+    use_2d: true
+    use_mbg: false
+    use_3d: true
+  - name: "Full_Hybrid_2D_MBG_3D"
+    use_2d: true
+    use_mbg: true
+    use_3d: true
+
+conformal:
+  alpha: 0.10  # 90% nominal coverage guarantee (1 - alpha = 0.90)
+  mode: "normalized"  # "standard" | "normalized" | "mondrian_cliff"
+
+plotting:
+  theme: "academic_white_red"
+  background: "#FFFFFF"
+  primary_red: "#C8102E"
+  dark_slate: "#1F2937"
+  muted_gray: "#6B7280"
+  light_red_fill: "#FCE7EA"

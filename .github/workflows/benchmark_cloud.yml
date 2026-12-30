@@ -1,0 +1,134 @@
+name: MetaCliff-AI4S Cloud Benchmark & Ablation
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_records:
+        description: "Max ChEMBL records per target"
+        required: false
+        default: "800"
+      conformal_mode:
+        description: "Conformal UQ mode (standard | normalized | mondrian_cliff)"
+        required: false
+        default: "normalized"
+      seed:
+        description: "Random seed"
+        required: false
+        default: "42"
+  push:
+    branches: [ main ]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/run_benchmark.py"
+
+jobs:
+  unit-tests:
+    name: Pytest Smoke & Unit Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run pytest
+        run: pytest -v
+
+  cloud-ablation-matrix:
+    name: Cloud Benchmark (${{ matrix.target }})
+    needs: unit-tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: "CHEMBL205"
+            standard_type: "Ki"
+            label: "Human Carbonic Anhydrase II (CA-II)"
+          - target: "CHEMBL1865"
+            standard_type: "IC50"
+            label: "Human Histone Deacetylase 6 (HDAC6)"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run Scaffold-Split Few-Shot Ablation & 90% Conformal UQ
+        run: |
+          python scripts/run_benchmark.py \
+            --target "${{ matrix.target }}" \
+            --standard-type "${{ matrix.standard_type }}" \
+            --max-records "${{ github.event.inputs.max_records || '800' }}" \
+            --few-shot-sizes 50 100 200 400 \
+            --alpha 0.10 \
+            --conformal-mode "${{ github.event.inputs.conformal_mode || 'normalized' }}" \
+            --seed "${{ github.event.inputs.seed || '42' }}" \
+            --out-dir results
+      - name: Generate Academic White-Red (#FFFFFF / #C8102E) Summary Card
+        run: |
+          python - << 'EOF'
+          import json
+          from pathlib import Path
+
+          res_dir = Path("results") / "${{ matrix.target }}_${{ matrix.standard_type }}"
+          rows = json.loads((res_dir / "benchmark_metrics.json").read_text())
+
+          html_rows = ""
+          for r in rows:
+              html_rows += (
+                  f"<tr>"
+                  f"<td>{r['mode']}</td>"
+                  f"<td>{r['few_shot_limit']}</td>"
+                  f"<td>{r['rmse']:.3f}</td>"
+                  f"<td>{r['cliff_rmse']:.3f}</td>" if r.get('cliff_rmse') is not None else f"<tr><td>{r['mode']}</td><td>{r['few_shot_limit']}</td><td>{r['rmse']:.3f}</td><td>N/A</td>"
+              )
+              picp = f"{r['picp']:.3f}" if r.get("picp") is not None else "N/A"
+              mpiw = f"{r['mpiw']:.3f}" if r.get("mpiw") is not None else "N/A"
+              html_rows += f"<td>{picp}</td><td>{mpiw}</td></tr>\n"
+
+          html = f"""<!DOCTYPE html>
+          <html lang="zh-CN">
+          <head>
+            <meta charset="utf-8" />
+            <title>MetaCliff-AI4S Report — ${{ matrix.target }}</title>
+            <style>
+              body {{ background:#FFFFFF; color:#1F2937; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 36px auto; max-width: 960px; }}
+              h1 {{ color:#C8102E; border-bottom: 2px solid #C8102E; padding-bottom: 8px; }}
+              .meta {{ color:#6B7280; margin-bottom: 20px; }}
+              table {{ width:100%; border-collapse: collapse; margin: 20px 0; }}
+              th {{ background:#C8102E; color:#FFFFFF; padding: 10px; text-align: left; }}
+              td {{ border-bottom: 1px solid #E5E7EB; padding: 9px 10px; }}
+              tr:nth-child(even) {{ background:#FCE7EA33; }}
+              img {{ max-width: 100%; border: 1px solid #E5E7EB; margin: 14px 0; }}
+            </style>
+          </head>
+          <body>
+            <h1>MetaCliff-AI4S 云端基准与消融报告 — ${{ matrix.label }} (${{ matrix.target }})</h1>
+            <div class="meta">贝能达医养康研究院 · Academic White-Red Theme (#FFFFFF / #C8102E) · 90% Split Conformal UQ</div>
+            <table>
+              <thead><tr><th>Modality Mode</th><th>Few-Shot N</th><th>RMSE</th><th>Cliff-RMSE</th><th>PICP (Nominal 0.90)</th><th>MPIW</th></tr></thead>
+              <tbody>{html_rows}</tbody>
+            </table>
+            <img src="ablation_rmse.png" alt="Ablation RMSE" />
+            <img src="conformal_intervals_full.png" alt="90% Conformal Intervals" />
+          </body>
+          </html>
+          """
+          (res_dir / "report.html").write_text(html, encoding="utf-8")
+          EOF
+      - name: Upload Cloud Benchmark Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: metacliff-${{ matrix.target }}-results
+          path: results/${{ matrix.target }}_${{ matrix.standard_type }}/

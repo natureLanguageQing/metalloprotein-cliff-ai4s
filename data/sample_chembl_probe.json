@@ -1,0 +1,118 @@
+{
+  "CHEMBL205": {
+    "metadata": {
+      "target_chembl_id": "CHEMBL205",
+      "pref_name": "Carbonic anhydrase 2",
+      "organism": "Homo sapiens",
+      "target_type": "SINGLE PROTEIN",
+      "exact_pchembl_counts": {
+        "IC50": 1185,
+        "Ki": 11050
+      }
+    },
+    "probe_standard_type": "Ki",
+    "raw_fetched": 40,
+    "curated_unique_molecules": 37,
+    "unique_murcko_scaffolds": 16,
+    "pchembl_min": 6.8,
+    "pchembl_max": 9.0,
+    "pchembl_median": 7.96,
+    "probe_cliff_pairs_sim075": 0,
+    "probe_cliff_fraction_sim075": 0.0,
+    "sample_records": [
+      {
+        "smiles": "CC(/N=C(/S)Nc1ccc(S(N)(=O)=O)cc1)C(=O)NC(Cc1ccccc1)C(=O)O",
+        "pchembl_value": 8.4,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL148387"
+      },
+      {
+        "smiles": "CC(/N=C(/S)Nc1ccc(S(N)(=O)=O)cc1)C(=O)O",
+        "pchembl_value": 7.92,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL144982"
+      },
+      {
+        "smiles": "CC(=O)/N=c1/sc(S(N)(=O)=O)nn1C",
+        "pchembl_value": 7.85,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL19"
+      },
+      {
+        "smiles": "CC(=O)Nc1nnc(S(N)(=O)=O)s1",
+        "pchembl_value": 7.92,
+        "pchembl_std": 0.0,
+        "n_measurements": 2,
+        "molecule_chembl_id": "CHEMBL20"
+      },
+      {
+        "smiles": "CC(C)CC(/N=C(\\S)Nc1ccc(S(N)(=O)=O)cc1)C(=O)NCC(=O)O",
+        "pchembl_value": 8.3,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL144786"
+      }
+    ]
+  },
+  "CHEMBL1865": {
+    "metadata": {
+      "target_chembl_id": "CHEMBL1865",
+      "pref_name": "Protein deacetylase HDAC6",
+      "organism": "Homo sapiens",
+      "target_type": "SINGLE PROTEIN",
+      "exact_pchembl_counts": {
+        "IC50": 8602,
+        "Ki": 160
+      }
+    },
+    "probe_standard_type": "IC50",
+    "raw_fetched": 40,
+    "curated_unique_molecules": 37,
+    "unique_murcko_scaffolds": 19,
+    "pchembl_min": 4.52,
+    "pchembl_max": 8.43,
+    "pchembl_median": 6.32,
+    "probe_cliff_pairs_sim075": 1,
+    "probe_cliff_fraction_sim075": 0.0541,
+    "sample_records": [
+      {
+        "smiles": "C/C=C1\\NC(=O)[C@@H](CS)NC(=O)[C@@H](C(C)C)NC(=O)C[C@@H](/C=C/CCS)OC(=O)[C@H](C(C)C)NC1=O",
+        "pchembl_value": 6.1,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL146250"
+      },
+      {
+        "smiles": "C/C=C1\\NC(=O)[C@H]2CSSCC/C=C/[C@H](CC(=O)N[C@H](C(C)C)C(=O)N2)OC(=O)[C@H](C(C)C)NC1=O",
+        "pchembl_value": 4.85,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL343448"
+      },
+      {
+        "smiles": "CC(/C=C/C(=O)NO)=C\\[C@@H](C)C(=O)c1ccc(N(C)C)cc1",
+        "pchembl_value": 7.09,
+        "pchembl_std": 0.36746881953892824,
+        "n_measurements": 3,
+        "molecule_chembl_id": "CHEMBL99"
+      },
+      {
+        "smiles": "CC(=O)CCCCC[C@H](NC(=O)C1CCCCN1C)C(=O)Nc1nc(-c2ccccc2)cs1",
+        "pchembl_value": 7.89,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL217651"
+      },
+      {
+        "smiles": "CC(C)(C)OC(=O)N[C@@H](CCCCCS)C(=O)NC1CCCC1",
+        "pchembl_value": 7.54,
+        "pchembl_std": 0.0,
+        "n_measurements": 1,
+        "molecule_chembl_id": "CHEMBL213934"
+      }
+    ]
+  }
+}
